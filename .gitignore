@@ -1,0 +1,18 @@
+# 构建产物 / build artifacts
+dist/
+build/
+*.spec
+
+# 运行时产物 / runtime artifacts
+logs/
+config.json
+*.corrupt.json
+*.tmp
+.tmp_check/
+
+# 发布包附在 GitHub Release，不入库 / release zips are attached to Releases, not committed
+*.zip
+
+# Python 缓存 / Python caches
+__pycache__/
+*.pyc

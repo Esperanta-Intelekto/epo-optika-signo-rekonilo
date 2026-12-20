@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""ImageOCR 程序入口。源码运行与 PyInstaller 冻结运行均可。"""
+"""epo-optika-signo-rekognilo 程序入口。源码运行与 PyInstaller 冻结运行均可。"""
 import os
 import sys
 

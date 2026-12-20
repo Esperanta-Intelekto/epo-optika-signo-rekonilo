@@ -1,4 +1,4 @@
-ImageOCR — 批量图像识别工具（免安装便携版）
+epo-optika-signo-rekognilo — 批量图像识别工具（免安装便携版）
 ==========================================
 
 一、这是什么
@@ -10,8 +10,8 @@ ImageOCR — 批量图像识别工具（免安装便携版）
 
 二、如何运行（无需安装）
 ------------------------
-1. 把整个 ImageOCR 文件夹复制到任意 Windows 10 及以上（64 位）电脑。
-2. 双击 ImageOCR.exe 即可启动。无需安装 Python 或任何依赖。
+1. 把整个 epo-optika-signo-rekognilo 文件夹复制到任意 Windows 10 及以上（64 位）电脑。
+2. 双击 epo-optika-signo-rekognilo.exe 即可启动。无需安装 Python 或任何依赖。
    （首次启动若 Windows 防火墙/ SmartScreen 提示，选择"仍要运行/允许"即可。）
 
 三、使用步骤
@@ -37,13 +37,13 @@ ImageOCR — 批量图像识别工具（免安装便携版）
   同目录同名不同扩展的图像（img5.jpg 与 img5.png）不会互相覆盖。
   注意：旧版生成的输出名（不带扩展名，如 img5.txt）新版不再识别，对应页会重跑一次。
 - 图像预处理：GIF/WEBP/BMP/TIFF 自动转 PNG；超大图可按阈值缩小，降低识别失败率。
-- 日志：界面实时滚动 + 输出目录 logs\imageocr.log 落盘（自动轮转）。
+- 日志：界面实时滚动 + 输出目录 logs\epo-optika-signo-rekognilo.log 落盘（自动轮转）。
 
 五、高级设置
 ------------
 点配置区右下"高级设置"可展开：OCR 提示词、是否启用思考、最大 tokens、温度、
 超时、重试次数、缩图阈值、上下文自动适配开关等。配置会保存在程序目录 config.json（不可写时存
-%APPDATA%\ImageOCR\config.json）。
+%APPDATA%\epo-optika-signo-rekognilo\config.json）。
 
 六、从源码运行 / 重新构建
 --------------------------

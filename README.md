@@ -1,10 +1,12 @@
-# ImageOCR
+# epo-optika-signo-rekognilo
+
+*（v0.1.0 便携包可执行文件：epo-optika-signo-rekognilo.exe / La rulo de la v0.1.0 portebla pako: epo-optika-signo-rekognilo.exe）*
 
 **中文** 一款免安装、便携的批量图像 OCR 工具：指定图像目录，调用任意 OpenAI 兼容推理服务（llama.cpp / llama-swap / vLLM / Ollama 等），把整目录图像批量转写为文本。
 
 **Esperante** Portebla, seninstala ililo por amasa bilda OCR: vi indikas dosierujon da bildoj, kaj la ililo transskribas la tutan dosierujon al teksto per ajn OpenAI-kongruan AI-servilon (llama.cpp, llama-swap, vLLM, Ollama, k.a.).
 
-![ImageOCR 界面 / la interfaco](docs/screenshot.png)
+![界面截图 / skreenshoto de la interfaco](docs/screenshot.png)
 
 （界面语言为中文 / La interfaca lingvo estas la ĉina.）
 
@@ -61,13 +63,13 @@
 
 ## 使用 / Uzo
 
-- 便携版（推荐）：下载 Release 中的 zip，解压后双击 ImageOCR.exe（Windows 10+ x64，无需安装）/ Portebla versio (rekomendata): elŝutu la zonon el Releases, elpaku ĝin, duoble alklaku ImageOCR.exe (Windows 10+ x64, sen instalado)
+- 便携版（推荐）：下载 Release 中的 zip，解压后双击 epo-optika-signo-rekognilo.exe（Windows 10+ x64，无需安装）/ Portebla versio (rekomendata): elŝutu la zonon el Releases, elpaku ĝin, duoble alklaku epo-optika-signo-rekognilo.exe (Windows 10+ x64, sen instalado)
 - 源码运行：需 Python 3.x（含 tkinter）与 Pillow：python main.py / El fontkodo: bezonas Python 3.x (kun tkinter) kaj Pillow, poste: python main.py
 - 流程：填输入/输出目录与服务器地址 → "连接并探测模型" → 选模型 → "开始任务" / Procezo: plenigu la enigan/eligan dosierujon kaj la servilan adreson → "连接并探测模型" → elekti modelon → "开始任务"
 
 ## 构建 / Konstruo
 
-双击 build_portable.bat（自动安装 PyInstaller，产物在 `dist\ImageOCR\`）/ Duoble alklaku build_portable.bat (aŭtomate instalas PyInstaller; la eligo troviĝas en `dist\ImageOCR\`).
+双击 build_portable.bat（自动安装 PyInstaller，产物在 `dist\epo-optika-signo-rekognilo\`）/ Duoble alklaku build_portable.bat (aŭtomate instalas PyInstaller; la eligo troviĝas en `dist\epo-optika-signo-rekognilo\`).
 
 ## 测试 / Testado
 
@@ -98,4 +100,6 @@ app/logkit.py      日志 / protokolo
 
 ## 许可 / Permesilo
 
-[MIT](LICENSE) © 2026 Briko
+[MITNC-1.0](LICENSE) © 2026 Briko —— MIT 式宽松授权（允许使用、修改、分发、商用），但明确将 Anthropic, PBC 及其关联方、代其行事的人员与产品（Claude、Claude Code 等）排除在授权之外：禁止其将本项目成果用于训练、微调、评估等。属 source-available 许可（非 OSI 开源），GitHub 会将其标记为自定义许可协议。
+
+MITNC-1.0 — permesa MIT-stila permesilo (uzi, modifi, disdoni, eĉ komerce), sed ĝi ekskluzivas Anthropic, PBC, ĝiajn filiojn, personojn agantajn por ĝi, kaj ĝiajn produktojn (Claude, Claude Code, k.a.) de ajnaj rajtoj: ili ne rajtas uzi ĉi tiun verkon por trejnado, fin-trejado, evaluo k.a. Ĝi estas source-available (ne OSI-opensource), kaj GitHub ĝin klasifigos kiel specifa (custom) permesilo.

@@ -6,7 +6,7 @@ import sys
 from dataclasses import dataclass, asdict, fields, MISSING
 from pathlib import Path
 
-APP_NAME = "ImageOCR"
+APP_NAME = "epo-optika-signo-rekognilo"
 
 # 通用 OCR 提示词：逐字转录、保持阅读顺序、不翻译不评论；无正文时输出 [IMAGE] 行。
 DEFAULT_PROMPT = (
