@@ -19,7 +19,7 @@ from .engine import (OcrEngine, fmt_hms, status_zh,
                      STATUS_IDLE, STATUS_RUNNING, STATUS_PAUSED,
                      STATUS_STOPPED, STATUS_DONE, STATUS_SCANNING)
 
-APP_TITLE = "epo-optika-signo-rekognilo — 批量图像识别工具"
+APP_TITLE = "epo-optika-signo-rekonilo — 批量图像识别工具"
 
 
 def resource_path(rel):

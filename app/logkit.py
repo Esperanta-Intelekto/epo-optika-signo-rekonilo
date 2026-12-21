@@ -6,7 +6,7 @@ import queue
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-LOGGER_NAME = "epo-optika-signo-rekognilo"
+LOGGER_NAME = "epo-optika-signo-rekonilo"
 
 
 class QueueHandler(logging.Handler):
@@ -37,7 +37,7 @@ def setup_logger(log_dir: str, gui_queue: "queue.Queue[str] | None" = None) -> l
     try:
         os.makedirs(log_dir, exist_ok=True)
         fh = RotatingFileHandler(
-            os.path.join(log_dir, "epo-optika-signo-rekognilo.log"),
+            os.path.join(log_dir, "epo-optika-signo-rekonilo.log"),
             maxBytes=5 * 1024 * 1024, backupCount=5, encoding="utf-8",
         )
         fh.setFormatter(fmt)
