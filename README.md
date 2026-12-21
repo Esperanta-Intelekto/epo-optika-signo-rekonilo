@@ -1,105 +1,129 @@
 # epo-optika-signo-rekonilo
 
-*（v0.1.0 便携包可执行文件：epo-optika-signo-rekonilo.exe / La lanĉilo de la v0.1.0 portebla pako: epo-optika-signo-rekonilo.exe）*
+[中文](#中文) · [Esperanto](#esperanto)
 
-一款免安装、便携的批量图像 OCR 工具：指定图像目录，调用任意 OpenAI 兼容推理服务（llama.cpp / llama-swap / vLLM / Ollama 等），把整目录图像批量转写为文本。
+把一批扫描图转写成可以检索、逐页核对的纯文本。每张图对应一个 `.txt` 文件，保留原文件名和目录层次。
 
-Portebla, seninstala ililo por amasa bilda OCR: vi indikas dosierujon da bildoj, kaj la ililo transskribas la tutan dosierujon al teksto per ajn OpenAI-kongruan AI-servilon (llama.cpp, llama-swap, vLLM, Ollama, k.a.).
+La programo transskribas la tekston de skanitaj paĝoj. Por ĉiu bildo ĝi konservas apartan dosieron `.txt`, tiel ke vi povas serĉi en la tekstoj kaj facile retrovi la originalan paĝon.
 
-![界面截图 / ekranbildo de la interfaco](docs/screenshot.png)
+## 中文
 
-（界面语言为中文 / La interfaca lingvo estas la ĉina.）
+### 为什么写这个程序
 
-## 用途 / Celo
+我在整理馆藏扫描件时，曾把批量转写的工作交给 AI 编程助手。其中一项任务是把世界语期刊《La Revuo Orienta》逐页转成文本。我希望搜到一个人名后，能马上找到它出现在哪一期、哪一页，打开扫描图核对原文。
 
-把成批的扫描页面图像——旧杂志、档案、书籍扫描件等——转写为纯文本语料。本项目的真实场景：把世界语杂志《La Revuo Orienta》逐页转为可检索的文本。工具递归处理目录、镜像子目录结构输出、支持暂停/续传/失败重试，适合数万字到数十万页的长期批处理任务。
+我用的是可以在本地运行的通用多模态大模型。把整页扫描图交给它，再用几句话说明哪些文字要保留、按什么顺序抄录、遇到没有正文的插图页怎么办，就能得到一份可供检索的初稿。这样一来，我就省下了为这批材料单独配置 OCR 引擎、处理分栏的工夫。
 
-Transskribi amasajn skanitajn paĝbildojn — malnovajn revuojn, arkivajn foliojn, skanitajn librojn k.a. — al pura-teksta korpuso. La reala uzo de ĉi tiu projekto: transskribi la esperantan revuon La Revuo Orienta, paĝon post paĝo, al serĉebla teksto. La ililo skanas la tutan dosierujon (kun ĉiuj subdosieroj), spegulas la dosierujan strukturon en la eligon, kaj supportas paŭzon, daŭrigon kaj reprovon de malsukcesaj paĝoj — taŭga por longdaŭraj amaslaboroj de miloj da paĝoj.
+换一批材料，遍历目录、保存结果、中断后接着做、找出失败的页面，这些工作还得再做一遍。我把这部分流程整理成了这个程序。现在只需连接模型服务，使用时不需要编程助手参与。
 
-## 为什么用通用多模态模型，而非专门的 OCR 引擎 / Kial ĝenerala multmodala lingva modelino anstataŭ specialigita OCR-motoro
+### 先试几页
 
-识别引擎选用通用多模态语言模型（VLM）而非专门的 OCR 引擎，出于以下考虑：
+**程序界面为中文。便携包只包含客户端，模型和推理服务需要另行准备。** 图片会发往你填写的服务器。处理不宜外传的材料时，请确认服务在本机运行，且不会把请求转发到外部。
 
-1. **整页理解，阅读顺序天然正确**：专门 OCR 输出带坐标的文本行，还原多栏版面、页眉页脚、图注脚注的阅读顺序要靠额外的后处理脚本；VLM 把整页当作一张图来读，按提示词直接输出保持栏断与段落结构的纯文本。
-2. **混排内容一视同仁**：正文、标题、表格、印章、手写批注、公式……同一模型统一处理，无需为每种内容配置不同管线。
-3. **低资源语言友好**：本项目处理的《La Revuo Orienta》是世界语杂志——传统 OCR 引擎对这类小语种的支持往往薄弱甚至缺失，多模态大模型则开箱即用。
-4. **部署极简**：复用用户已有的推理服务（llama.cpp / llama-swap / vLLM / Ollama），一个地址、一次调用、一致的纯文本输出；便携工具本身不携带任何识别依赖。
+1. **启动模型服务。** 加载支持图片输入的模型。服务需提供 OpenAI 兼容的 `GET /v1/models` 和 `POST /v1/chat/completions`，并能接收 `image_url` 中的 Base64 数据。界面没有填写 API 密钥的选项。
+2. **启动程序。** 在 Windows 10 或更新版本（x64）上，解压[便携包](https://github.com/Esperanta-Intelekto/epo-optika-signo-rekonilo/releases)，双击 `epo-optika-signo-rekonilo.exe`。也可以[从源码运行](#development)。
+3. **选几张有代表性的图。** 把普通正文、双栏页、带小字或印迹模糊的页面放进同一个测试目录。指定这个输入目录，另选一个空目录存放文本。程序会递归扫描子目录，支持 JPEG、PNG、GIF、WebP、BMP 和 TIFF。PDF 请先按页导出为图片。
+4. **填写「AI 服务器地址」**，例如 `http://127.0.0.1:1234`，端口以实际服务为准。点击「连接并探测模型」，选择能读图的模型，再点击「开始任务」。
+5. **对照原图检查输出。** 默认提示词要求逐字转写，不翻译、不概括，保留标题、分栏和段落。对于没有可读正文的图片，模型应输出以 `[IMAGE]` 开头的一行简短说明。可在「OCR 提示词」中修改这些要求。
 
-**诚实的代价**：VLM 单页较慢，且在极模糊区域可能"脑补"（幻觉）。本工具以稳定与忠实为先（逐页重试、失败隔离、原子写入、断点续传），用批处理摊薄成本；若你的场景是海量干净印刷体的快速抽取，专门的 OCR 引擎可能更合适。
+### 如何找回原页
 
-La rekona motoro estas ĝenerala multmodala lingva modelino (VLM) anstataŭ specialigita OCR-motoro, pro la jenaj kialoj:
+假设输入目录中的期刊按年份和期号存放。下面两个文件的主文件名相同，输出仍能区分。
 
-1. **Tutpaĝa kompreno, ĝusta legordo**: specialigita OCR donas tekstliniojn kun koordinatoj; rekonstrui la ordon de kolona aranĝo, paĝkapoj, subskriboj kaj notoj postulas kromajn posttraktadajn skriptojn. La VLM legas la tutan paĝon kiel unu bildon kaj laŭ la prompto eldonas puran tekston konservantan kolumnojn kaj paragrafojn.
-2. **Miksita enhavo traktata unuloke**: korpa teksto, titoloj, tabeloj, sigeloj, manuskribaj notoj, formuloj — ĉiuj per la sama modelino, sen apartaj tuboj por ĉiu enhavotipo.
-3. **Malriĉaj lingvoj**: ĉi tiu projekto traktas La Revuo Orientan, esperantan revuon — tradiciaj OCR-motoroj ofte malforte aŭ eĉ ne subtenas Esperanton, dum multmodalaj grandaj modelinoj subtenas ĝin sen agordado.
-4. **Simpla deplojo**: la ililo reuzas la AI-servilon, kiun la uzanto jam havas (llama.cpp, llama-swap, vLLM, Ollama) — unu adreso, unu voko, konstanta pura-teksta eligo; la portebla ilo mem ne bezonas ajn lokalan OCR-instalaĵon.
+| 输入目录下的图片 | 输出目录下的文本 |
+| --- | --- |
+| `1932/03/012.jpg` | `1932/03/012.jpg.txt` |
+| `1932/03/012.png` | `1932/03/012.png.txt` |
 
-**Sincera kompensilo**: la VLM malpli rapide traktas unu paĝon, kaj povas "plenimagi" (halucini) tre malklarajn areojn. Tial ĉi tiu ililo preferas stabilon kaj fidelon al rapideco (paĝspeca reprovo, erarizolado, atomaj skriboj, daŭrigo), diluante la koston per amaslaboron. Por rapidela ekstrakto de grandaj kvantoj da pura presita teksto, specialigita OCR-motoro verŝajne taŭgas pli.
+在文本中搜到人名后，去掉路径末尾的 `.txt`，就能在输入目录中找到对应的扫描图。
 
----
+### 继续、重试和重新转写
 
-> ## 🤖 关于本项目：vibe coding 产物 / Pri ĉi tiu projekto: produto per vibe coding
->
-> 本软件是作者与 AI 编码代理（agent）协作、以 "vibe coding" 方式整理而成的产物。功能思路来自作者日常工作中交给 agent 处理的真实任务记录（批量图像转文本等），代码主体由代理生成，作者仅做了少量人工校验、测试与调优。
->
-> Ĉi tiu ililo estis kreita per *vibe coding* — AI-koda agentino skribis la plejparton de la kodo, gvidata de la ĉiutagaj tasknotoj de la aŭtoro (amasaj bild-al-teksto laboraĵoj); la aŭtoro kontribuis nur maldetalan manan kontrolon, testadon kaj ĝustigon.
->
-> 它运行稳定，通过了作者编写的全部 65 项自测；但**未经严格、系统的专业人工代码审查**，可能存在缺陷、冗余或不规范的写法。
->
-> Ĝi funkcias stabile kaj trapasas ĉiujn 65 memtestojn de la aŭtoro, sed ĝi **ne trapasis striktan, sisteman profesian homan revizion** de la kodo kaj povas enhavi defektojn, redundecon aŭ neidiomajn stilojn.
->
-> 🙏 如果您熟悉 Python / Tkinter / PyInstaller / OpenAI 兼容接口，恳请您抽几分钟读一读代码，不吝指出问题——一个 issue、一句纠正、一个 PR，都是莫大的帮助。先行谢过。
->
-> 🙏 Se vi konas Python / Tkinter / PyInstaller / OpenAI-kongruajn API-ojn, bonvolu spendi kelkajn minutojn pri la kodo kaj sentime noti ajn eraron — issue, korekto aŭ pull request, ĉio estos granda helpo. Antaŭe grandan dankon.
+| 遇到的情况 | 怎么做 |
+| --- | --- |
+| 任务中途停了 | 用原来的输入、输出目录重新开始。程序会跳过已有非空文本的图片。 |
+| 个别请求失败 | 其他图片会继续处理。查看日志，处理问题后点击「重试失败项」。 |
+| 想换模型、改提示词或比较两次结果 | 换一个空的输出目录。否则已有的非空文本会被跳过。 |
+| 页面很密，模型漏字或只抄了半页 | 检查缩图设置和最大输出长度。默认会把长边超过 2000 像素的图等比缩小。启用「上下文自动适配」时，遇到超限还可能降低输出上限或进一步缩图重试。 |
 
-## 功能 / Ecoj
+**有了文本文件，仍可能漏掉整栏。** 模型也可能把原刊的错字改成常见拼法，或在模糊处补出看似合理的词。这些情况通常不会触发失败重试。处理世界语旧刊时，建议重点核对人名、日期、栏末与下一栏的衔接，以及 `ĉ ĝ ĥ ĵ ŝ ŭ`。用于引用或词频统计前，请先评估转写误差。
 
-- 递归扫描图像目录，输出镜像子目录结构；img5.jpg → img5.jpg.txt，同名不同扩展名互不覆盖 / Skano de la tuta eniga dosierujo kun spegula eliga strukturo; img5.jpg → img5.jpg.txt — samnomaj dosieroj kun malsamaj etendaĵoj neniam superskribas unu la alian
-- 并发工作线程（1–16），暂停 / 继续 / 停止；断点续传（跳过已有非空结果）；原子写入 / Agordigeblaj labor-fadenoj (1–16), paŭzo / daŭrigo / haltigo; daŭrigo (saltado de jam finitaj paĝoj); atomaj skriboj
-- 逐图失败隔离，失败项一键重试；错误自动分类（上下文超限 / 超时 / 证书 / 限流 / 认证等）/ Ĉiu-bilda erarizolado kun unu-klaka reprovo de malsukcesaj eroj; aŭtomata erar-klasifikado (kunteksto-limo, temouto, atestilo, petolimo, aŭtentigo, k.a.)
-- 上下文自动适配：超限时自动调小最大 tokens / 缩小图像逐级重试（可关闭）/ Kunteksta aŭtomata adapto: super la limo, malpliigas la maksimumajn tokenojn / la bildgrandon kaj reprovas (HAVEBLAS MALŜALTUI)
-- 可选"跳过 HTTPS 证书验证"（自签证书的内网服务器）/ HAVEBLAS preterlasi la HTTPS-atestila validigon (por memsubskribitaj retaj serviloj)
-- 并发感知的实时进度 / ETA / 速度；GUI 日志 + 轮转落盘日志 / Progres-, ETA- kaj rapid-indikoj konsciaj pri la samtempa prilaborado; GUI-ĵurnalo + turniĝanta dosiera ĵurnalo
+## Esperanto
 
-## 使用 / Uzo
+### Kiel ekestis la programo
 
-- 便携版（推荐）：下载 Release 中的 zip，解压后双击 epo-optika-signo-rekonilo.exe（Windows 10+ x64，无需安装）/ Portebla versio (rekomendata): elŝutu la zip-dosieron el Releases, elpaku ĝin, duoble alklaku epo-optika-signo-rekonilo.exe (Windows 10+ x64, sen instalado)
-- 源码运行：需 Python 3.x（含 tkinter）与 Pillow：python main.py / El fontkodo: bezonas Python 3.x (kun tkinter) kaj Pillow, poste: python main.py
-- 流程：填输入/输出目录与服务器地址 → "连接并探测模型" → 选模型 → "开始任务" / Procezo: plenigu la enigan/eligan dosierujon kaj la servilan adreson → "连接并探测模型" → elekti modelon → "开始任务"
+Dum la prilaborado de skanaĵoj el muzea kolekto mi uzis programadan asistanton bazitan sur artefarita intelekto. Unu el la taskoj estis transskribi la revuon *La Revuo Orienta* paĝon post paĝo. Mi volis povi serĉi personan nomon en la tuta kolekto, tuj ekscii, en kiu numero kaj sur kiu paĝo ĝi aperas, kaj kontroli la tekston laŭ la skanaĵo.
 
-## 构建 / Konstruo
+Mi uzis ĝeneralcelan multmodalan lingvomodelon, kiu povas legi bildojn kaj funkcii en la propra komputilo. Mi povis sendi al ĝi tutan paĝon kaj per kelkaj frazoj klarigi, kion transskribi, en kiu ordo legi la kolumnojn kaj kiel trakti paĝon kun nura ilustraĵo. Tiel mi ricevis unuan version de la teksto, en kiu mi jam povis serĉi. Mi ŝparis al mi la laboron instali apartan programon por optika signorekono kaj verki skripton por kunigi la tekstojn de la kolumnoj.
 
-双击 build_portable.bat（自动安装 PyInstaller，产物在 `dist\epo-optika-signo-rekonilo\`）/ Duoble alklaku build_portable.bat (aŭtomate instalas PyInstaller; la eligo troviĝas en `dist\epo-optika-signo-rekonilo\`).
+Ĉe ĉiu nova aro da skanaĵoj ripetiĝis la samaj taskoj. Necesis trairi la dosierujojn, konservi la tekstojn, rekomenci post interrompo kaj trovi la paĝojn, kies transskribo malsukcesis. Tiujn taskojn nun plenumas ĉi tiu programo. Por uzi ĝin vi ne bezonas la programadan asistanton.
 
-## 测试 / Testado
+### Provu unue per kelkaj paĝoj
 
+**La interfaco estas en la ĉina. La portebla pakaĵo enhavas nur la klientan programon.** Vi mem devas disponigi la modelon kaj la servilon. La programo sendas la bildojn al la indikita servilo. Se la materialo devas resti en via komputilo, kontrolu, ke la servilo funkcias loke kaj ne plusendas la petojn al ekstera servo.
+
+1. **Lanĉu la servilon** kaj ŝargu modelon kapablan legi bildojn. La servilo devas subteni la petojn `GET /v1/models` kaj `POST /v1/chat/completions` laŭ la OpenAI-API kaj akcepti bildojn koditajn per Base64 en la kampo `image_url`. La interfaco ne havas kampon por API-ŝlosilo.
+2. **Lanĉu la programon.** Se vi uzas 64-bitan Vindozon 10 aŭ pli novan, malpaku la [porteblan version](https://github.com/Esperanta-Intelekto/epo-optika-signo-rekonilo/releases) kaj duoble alklaku `epo-optika-signo-rekonilo.exe`. Vi povas ankaŭ [ruli la programon el la fontkodo](#development).
+3. **Elektu kelkajn paĝojn por provo.** Inkluzivu ordinaran paĝon, dukolumnan paĝon kaj paĝon kun etaj aŭ svagaj literoj. Indiku la dosierujon de la bildoj (输入目录) kaj apartan malplenan dosierujon por la tekstoj (输出目录). La programo serĉas ankaŭ en ĉiuj subdosierujoj. Ĝi akceptas bildojn en la formatoj JPEG, PNG, GIF, WebP, BMP kaj TIFF. Se vi havas PDF-dosieron, unue konservu ĉiun paĝon kiel apartan bildon.
+4. **Enigu la adreson de la servilo** (AI 服务器地址), ekzemple `http://127.0.0.1:1234`. Anstataŭigu 1234 per la pordnumero de via servilo. Alklaku **连接并探测模型** por listigi la modelojn, elektu modelon kapablan legi bildojn kaj alklaku **开始任务** por komenci.
+5. **Komparu la tekstojn kun la skanaĵoj.** La defaŭlta instrukcio petas la modelon transskribi la tekston laŭlitere, konservi la titolojn kaj la dividon en kolumnojn kaj alineojn, sen traduko aŭ resumo. Se mankas legebla ĉefteksto, la modelo laŭ la instrukcio donu mallongan priskribon en unu linio komenciĝanta per `[IMAGE]`. Vi povas ŝanĝi la instrukcion en la kampo **OCR 提示词**.
+
+### Kiel retrovi la paĝon
+
+Se vi ordigis la skanaĵojn laŭ jaro kaj numero de la revuo, la tekstoj sekvos la saman ordon. La dosiernomoj konservas eĉ la originan finaĵon.
+
+| Bildo en la eniga dosierujo | Teksto en la eliga dosierujo |
+| --- | --- |
+| `1932/03/012.jpg` | `1932/03/012.jpg.txt` |
+| `1932/03/012.png` | `1932/03/012.png.txt` |
+
+Trovinte nomon en la teksto, forigu la finan `.txt` de la relativa dosiervojo por retrovi la bildon en la eniga dosierujo.
+
+### Kiel daŭrigi aŭ ripeti la laboron
+
+| Situacio | Kion fari |
+| --- | --- |
+| La laboro interrompiĝis. | Rekomencu kun la samaj dosierujoj. La programo preterlasos ĉiun bildon, por kiu jam ekzistas nemalplena tekstdosiero. |
+| Kelkaj petoj malsukcesis. | La programo plu traktas la aliajn bildojn. Kontrolu la protokolon, solvu la problemon kaj alklaku **重试失败项** por reprovi. |
+| Vi volas kompari modelojn aŭ instrukciojn. | Elektu novan, malplenan eligan dosierujon por ke la programo denove traktu ĉiujn bildojn. |
+| Mankas teksto sur dense presita paĝo. | Kontrolu la bildograndon kaj la limon de la respondolongo. Defaŭlte la programo reduktas bildojn, kies pli longa flanko superas 2 000 rastrumerojn. Se la peto superas la kuntekstan limon kaj **上下文自动适配** estas aktiva, la programo povas reprovi kun pli mallonga permesata respondo aŭ kun eĉ pli malgranda bildo. |
+
+**Eĉ se la tekstdosiero ekzistas, tuta kolumno povas manki.** La modelo povas ankaŭ silente korekti preseraron aŭ diveni vorton tie, kie la literoj apenaŭ videblas. Tiaj eraroj kutime ne kaŭzas aŭtomatan reprovon. Ĉe malnovaj Esperanto-revuoj kontrolu precipe la proprajn nomojn, la datojn, la transiron inter kolumnoj kaj la literojn `ĉ ĝ ĥ ĵ ŝ ŭ`. Antaŭ ol citi la tekston aŭ kalkuli vortoftecojn, taksu la erarojn de la transskribo.
+
+<a id="development"></a>
+
+## 源码与测试 · Fontkodo kaj testoj
+
+使用带有 Tkinter 的 Python 3，在项目根目录运行以下命令。  
+Uzu Python 3 kun Tkinter kaj rulu la jenajn komandojn en la radika dosierujo de la projekto.
+
+```sh
+python -m pip install Pillow
+python main.py
 ```
-python selftest.py        # 核心逻辑 41 项 / kernaj logikoj, 41 kontroloj
-python selftest_http.py   # HTTP 集成 10 项 / HTTP-integritaj testoj, 10 kontroloj
-python selftest_adapt.py  # 上下文适配 14 项 / kunteksta adapto, 14 kontroloj
+
+以下自测覆盖程序逻辑、HTTP 通信和上下文适配。识别准确率需另用有人工校对文本的样页评估。  
+La jenaj testoj kontrolas la programlogikon, la komunikadon per HTTP kaj la adaptiĝon al la kunteksta limo. Por taksi la precizecon de la transskribo, komparu la rezultojn kun mane kontrolitaj tekstoj de specimenaj paĝoj.
+
+```sh
+python selftest.py
+python selftest_http.py
+python selftest_adapt.py
 ```
 
-## 项目结构 / Projekta strukturo
+在 Windows 上运行 `build_portable.bat` 可构建便携版，输出到 `dist\epo-optika-signo-rekonilo\`。  
+Por krei la porteblan version en Vindozo, rulu `build_portable.bat`. La rezulto troviĝos en `dist\epo-optika-signo-rekonilo\`.
 
-```
-main.py            入口 / enirpunkto
-app/config.py      配置持久化 / agordkonservado
-app/scanner.py     扫描与输出映射 / skano kaj eliga mapado
-app/api_client.py  API 客户端（重试/分类/适配）/ API-kliento (reprovoj, klasifikado, adapto)
-app/engine.py      任务引擎（线程池/续传/ETA）/ taska motoro (fadenpulejo, daŭrigo, ETA)
-app/gui.py         Tkinter 界面 / Tkinter-interfaco
-app/logkit.py      日志 / ĵurnalo
-```
+## 关于代码 · Pri la kodo
 
-## 审查建议关注点 / Kien la revizio povas fokusiĝi
+大部分代码由 AI 编程助手生成。我只做了有限的人工检查、测试和调整。欢迎提交问题报告或改进建议。报告转写问题时，请注明模型、推理服务和相关设置，附上可公开的样图、实际输出和预期文本。
 
-- app/engine.py：多线程与锁的使用、暂停/停止的竞态 / uzo de fadenoj kaj ŝlosiloj, racoj de paŭzo/haltigo
-- app/api_client.py：错误分类的完备性、重试与退避策略 / completeco de erar-klasifikado, reprova kaj retiriĝa strategio
-- app/scanner.py：路径处理（大小写、特殊字符）/ manipulado de dosiervojoj (majuskeloj/minuskloj, specialaj signoj)
-- app/gui.py：跨线程 Tk 调用是否都经 root.after / ĉu ĉiuj trans-fadenaj Tk-vokoj iras tra root.after
+La programada asistanto generis la plej grandan parton de la kodo. Mi mem kontrolis, testis kaj ĝustigis ĝin en limigita amplekso. Raportoj pri eraroj kaj proponoj por plibonigo estas bonvenaj. Por raporti transskriban problemon, bonvolu indiki la modelon, la servilon kaj la koncernajn agordojn. Se eble, aldonu bildon publikigeblan, la ricevitan tekston kaj la atendatan tekston.
 
-## 许可 / Permesilo
+## 许可 · Permesilo
 
-[MITNC-1.0](LICENSE) © 2026 Briko —— MIT 式宽松授权（允许使用、修改、分发、商用），但明确将 Anthropic, PBC 及其关联方、代其行事的人员与产品（Claude、Claude Code 等）排除在授权之外：禁止其将本项目成果用于训练、微调、评估等。属 source-available 许可（非 OSI 开源），GitHub 会将其标记为自定义许可协议。
+© 2026 Briko · [MITNC-1.0](LICENSE)
 
-MITNC-1.0 — permesa MIT-stila permesilo (uzi, modifi, disdoni, eĉ komerce), sed ĝi ekskluzas Anthropic, PBC, ĝiajn filiojn, personojn agantajn por ĝi, kaj ĝiajn produktojn (Claude, Claude Code, k.a.) de ajnaj rajtoj: ili ne rajtas uzi ĉi tiun verkon por trejnado, fin-trejado, evaluo k.a. Ĝi estas source-available (ne OSI-opensource), kaj GitHub ĝin klasifigos kiel specifa (custom) permesilo.
+本项目公开源码，许可对 Anthropic, PBC 及相关方设有专门限制。完整条款见 [LICENSE](LICENSE)。
+
+La fontkodo estas publike legebla. La permesilo enhavas specifajn limigojn rilate al Anthropic, PBC kaj rilataj partioj. La plena teksto troviĝas en [LICENSE](LICENSE).
